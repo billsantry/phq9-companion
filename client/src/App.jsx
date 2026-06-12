@@ -293,6 +293,10 @@ export default function App() {
             </a>. If you are in immediate danger, call <strong>911</strong>.
           </footer>
         </div>
+
+        <p style={S.origin}>
+          An experiment from <a href="https://santry.ai" style={S.originLink}>santry.ai</a>
+        </p>
       </div>
     </div>
   );
@@ -300,6 +304,8 @@ export default function App() {
 
 // ---- Styles ----
 const S = {
+  origin: { marginTop: 16, textAlign: "center", fontSize: 12, color: "#64748b" },
+  originLink: { color: "#94a3b8", textDecoration: "none" },
   page: {
     minHeight: "100vh",
     background: "#0b1220",
