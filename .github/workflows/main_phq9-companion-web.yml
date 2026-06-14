@@ -1,7 +1,7 @@
 # PHQ-9 Companion — Full Stack Build + Deploy (React + Node)
-# Docs: https://github.com/Azure/webapps-deploy
-
-name: Build and deploy full-stack app to Azure Web App - phq9-companion-web
+# Deploys to Azure App Service (phq9-companion-v2) via GitHub OIDC, using the
+# federated user-assigned identity (gh-deploy in rg-shared) — no secrets.
+name: Build and deploy full-stack app to Azure Web App - phq9-companion-v2
 
 on:
   push:
@@ -17,17 +17,14 @@ jobs:
       contents: read
 
     steps:
-      # 1️⃣ Checkout code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2️⃣ Setup Node.js
       - name: Use Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: "20.x"
 
-      # 3️⃣ Install + build client
       - name: Build client app
         run: |
           cd client
@@ -35,31 +32,26 @@ jobs:
           npx vite build
           cd ..
 
-      # 4️⃣ Copy client build into server directory
       - name: Bundle client build into server
         run: |
           mkdir -p server/client/dist
           cp -r client/dist/* server/client/dist/
 
-      # 5️⃣ Login to Azure (OIDC)
-      - name: Login to Azure
+      - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_819F70388E9742ECAB05957B5DAF5056 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_52FF2E7F0E274BB3BD0FF968D12A8D01 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_3449190E74D84FF6BC3D3C538EADF2BA }}
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      # 6️⃣ Deploy to Azure Web App
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "phq9-companion-web"
-          slot-name: "Production"
+          app-name: "phq9-companion-v2"
           package: server
 
-      # 7️⃣ Verify health endpoint after deploy
       - name: Health check
         run: |
           echo "Checking deployment..."
-          sleep 15
-          curl -i https://phq9-companion-web.azurewebsites.net/health || exit 1
+          sleep 20
+          curl -i https://phq9-companion-v2.azurewebsites.net/health || exit 1
